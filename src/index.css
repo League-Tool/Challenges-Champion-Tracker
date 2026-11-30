@@ -15,7 +15,7 @@
   align-items: center;
   justify-content: center;
   border: 2px solid #22c55e;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 :root {
   --text: #6b6375;
@@ -30,8 +30,8 @@
   --shadow:
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  --heading: system-ui, "Segoe UI", Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
   font: 18px/145% var(--sans);
@@ -198,13 +198,12 @@ body {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  text-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
   margin-bottom: 20px;
   margin-top: 0;
   padding: 20px;
   letter-spacing: 2px;
 }
-
 
 @media (max-width: 768px) {
   .title {
@@ -305,15 +304,15 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 12px;
   margin-bottom: 16px;
 }
 
 .search-input {
   min-width: 220px;
-  flex: 1 1 220px;
-  max-width: 420px;
+  width: min(336px, 100%);
+  flex: 0 1 336px;
   padding: 8px 12px;
   background-color: #2a2a2a;
   color: #f0e6d2;
@@ -324,6 +323,14 @@ body {
 
 .search-input::placeholder {
   color: #888;
+}
+
+.filter-row-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
 }
 
 .sort-select {
@@ -352,13 +359,18 @@ body {
   font-weight: bold;
 }
 
-.backup-buttons {
+.backup-row {
   display: flex;
-  gap: 8px;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: -8px 0 12px;
 }
 
 .backup-button {
   background-color: #2a2a2a;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: normal;
 }
 
 /* Closet champion states */
@@ -388,15 +400,6 @@ body {
   font-weight: bold;
 }
 
-.potential-badge {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  color: #e8a838;
-  font-size: 14px;
-  text-shadow: 0 1px 3px #000;
-}
-
 /* Skin cards */
 .skin-grid {
   gap: 18px;
@@ -405,7 +408,9 @@ body {
 .skin-item {
   cursor: pointer;
   text-align: center;
-  transition: transform 0.15s ease, opacity 0.2s ease;
+  transition:
+    transform 0.15s ease,
+    opacity 0.2s ease;
 }
 
 .skin-item:hover {
@@ -542,11 +547,17 @@ body {
 @media (max-width: 768px) {
   .filter-row {
     flex-direction: column;
+    align-items: stretch;
   }
 
   .search-input {
-    max-width: 100%;
     width: 100%;
+    flex-basis: auto;
+  }
+
+  .filter-row-right {
+    margin-left: 0;
+    justify-content: flex-end;
   }
 }
 

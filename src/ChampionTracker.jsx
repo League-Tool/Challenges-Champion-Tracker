@@ -415,16 +415,8 @@ const ChampionTracker = () => {
     );
   }, [selectedClosetChamp, allSkins, skinOwnership]);
 
-  const champOwnedByKey = useMemo(() => {
-    const map = new Map();
-    for (const champ of allChampions) {
-      const key = parseInt(champ.key, 10);
-      map.set(key, countChampionSkins(allSkins, skinOwnership, key).owned);
-    }
-    return map;
-  }, [allChampions, allSkins, skinOwnership]);
-
   const q = searchQuery.trim().toLowerCase();
+  const isClosetChallenge = skinChallengeMeta?.type === 'closet';
 
   const filteredChampionList = useMemo(() => {
     const list = showDone
@@ -477,21 +469,8 @@ const ChampionTracker = () => {
         matchesOwnershipFilter(getOwnership(skinOwnership, s.id), ownershipFilter)
       );
     }
-    return [...list].sort((a, b) => {
-      const ka = getChampionKeyFromSkinId(a.id);
-      const kb = getChampionKeyFromSkinId(b.id);
-      const ca = championsByKey.get(ka)?.name || '';
-      const cb = championsByKey.get(kb)?.name || '';
-      if (sortMode === 'owned') {
-        const ownedA = champOwnedByKey.get(ka) || 0;
-        const ownedB = champOwnedByKey.get(kb) || 0;
-        if (ownedB !== ownedA) return ownedB - ownedA;
-      }
-      const byChamp = ca.localeCompare(cb);
-      if (byChamp !== 0) return byChamp;
-      return a.name.localeCompare(b.name);
-    });
-  }, [challengeSkins, q, ownershipFilter, skinOwnership, championsByKey, sortMode, champOwnedByKey]);
+    return [...list].sort((a, b) => a.name.localeCompare(b.name));
+  }, [challengeSkins, q, ownershipFilter, skinOwnership, championsByKey]);
 
   const filteredDrillSkins = useMemo(() => {
     let list = closetDrillSkins;
@@ -501,13 +480,35 @@ const ChampionTracker = () => {
         matchesOwnershipFilter(getOwnership(skinOwnership, s.id), ownershipFilter)
       );
     }
-    return list;
+    return [...list].sort((a, b) => a.name.localeCompare(b.name));
   }, [closetDrillSkins, q, ownershipFilter, skinOwnership]);
 
   if (loading) return <div>Loading Champions...</div>;
 
   const thresholds = CHALLENGE_TIERS[currentChallenge] || [1, 5, 15, 30, 50, 100, 150];
   const championCompleted = doneChampions.length;
+
+  const renderBackupRow = () => (
+    <div className="backup-row">
+      <button className="icon-button backup-button" onClick={exportBackup} type="button">
+        Export
+      </button>
+      <button
+        className="icon-button backup-button"
+        onClick={() => fileInputRef.current?.click()}
+        type="button"
+      >
+        Import
+      </button>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="application/json,.json"
+        style={{ display: 'none' }}
+        onChange={importBackup}
+      />
+    </div>
+  );
 
   const renderControls = () => (
     <div className="controls-row">
@@ -535,29 +536,7 @@ const ChampionTracker = () => {
         </label>
       )}
 
-      <div className="controls-right">
-        {renderIconSizeButtons()}
-
-        <div className="backup-buttons">
-          <button className="icon-button backup-button" onClick={exportBackup} type="button">
-            Export
-          </button>
-          <button
-            className="icon-button backup-button"
-            onClick={() => fileInputRef.current?.click()}
-            type="button"
-          >
-            Import
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/json,.json"
-            style={{ display: 'none' }}
-            onChange={importBackup}
-          />
-        </div>
-      </div>
+      <div className="controls-right">{renderIconSizeButtons()}</div>
     </div>
   );
 
@@ -585,45 +564,48 @@ const ChampionTracker = () => {
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
       />
-      {isSkinChallenge && !closetChampionId && (
-        <select
-          className="challenge-select sort-select"
-          value={sortMode}
-          onChange={(e) => setSortMode(e.target.value)}
-          aria-label="Sort"
-        >
-          <option className="select-option" value="name">
-            Sort: Name
-          </option>
-          <option className="select-option" value="owned">
-            Sort: Skins owned
-          </option>
-        </select>
-      )}
       {isSkinChallenge && (
-        <div className="ownership-filters">
-          {OWNERSHIP_FILTERS.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              className={`filter-chip ${ownershipFilter === f.id ? 'active' : ''}`}
-              onClick={() => setOwnershipFilter(f.id)}
+        <div className="filter-row-right">
+          {isClosetChallenge && !closetChampionId && (
+            <select
+              className="challenge-select sort-select"
+              value={sortMode}
+              onChange={(e) => setSortMode(e.target.value)}
+              aria-label="Sort"
             >
-              {f.label}
-            </button>
-          ))}
+              <option className="select-option" value="name">
+                Sort: Name
+              </option>
+              <option className="select-option" value="owned">
+                Sort: Skins owned
+              </option>
+            </select>
+          )}
+          <div className="ownership-filters">
+            {OWNERSHIP_FILTERS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className={`filter-chip ${ownershipFilter === f.id ? 'active' : ''}`}
+                onClick={() => setOwnershipFilter(f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>
   );
 
   // Closet drill-down view
-  if (isSkinChallenge && skinChallengeMeta?.type === 'closet' && selectedClosetChamp) {
+  if (isSkinChallenge && isClosetChallenge && selectedClosetChamp) {
     return (
       <div className="main-container">
         <div className="title-container">
           <h1 className="title">LoL Challenges Champion Tracker</h1>
         </div>
+        {renderBackupRow()}
         <div className="drill-header">
           <button type="button" className="back-button" onClick={backFromCloset}>
             ← Back
@@ -664,6 +646,7 @@ const ChampionTracker = () => {
         <h1 className="title">LoL Challenges Champion Tracker</h1>
       </div>
 
+      {renderBackupRow()}
       {renderControls()}
       {renderSearchAndFilters()}
 
@@ -720,7 +703,7 @@ const ChampionTracker = () => {
       )}
 
       {/* Need a Bigger Closet — champion grid */}
-      {isSkinChallenge && skinChallengeMeta?.type === 'closet' && (
+      {isSkinChallenge && isClosetChallenge && (
         <>
           <ProgressBar
             completed={closetCompleted}
@@ -751,11 +734,6 @@ const ChampionTracker = () => {
                   {counts.owned}
                   {counts.shards > 0 ? ` (${counts.ownedPlusShards})` : ''}
                 </div>
-                {status === 'potential' && (
-                  <span className="potential-badge" title="Potential with shards">
-                    ◆
-                  </span>
-                )}
               </div>
             ))}
           </div>

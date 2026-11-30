@@ -11,6 +11,7 @@ export const OWNERSHIP_CYCLE = ['none', 'owned', 'shard'];
 export const SKIN_CHALLENGES = {
   'Need a Bigger Closet': { type: 'closet' },
   'Fashion Forward': { type: 'flat', filter: 'all' },
+  'Fancy Garb': { type: 'flat', filter: 'epic' },
   'Vintage Look': { type: 'flat', filter: 'legacy' },
   'Formal Attire': { type: 'flat', filter: 'mythic' },
   'Haute Couture': { type: 'flat', filter: 'ultimate' },
@@ -20,6 +21,7 @@ export const SKIN_CHALLENGES = {
 export const SKIN_CHALLENGE_TIERS = {
   'Need a Bigger Closet': [1, 3, 5, 10, 25, 50, 75],
   'Fashion Forward': [1, 5, 10, 30, 75, 200, 500],
+  'Fancy Garb': [1, 10, 25, 50, 100, 175, 250],
   'Vintage Look': [1, 10, 20, 40, 60, 100, 200],
   'Formal Attire': [1, 3, 6, 10, 15, 20, 25],
   'Haute Couture': [1, 2, 3, 4, 5, 6, 7],
@@ -114,6 +116,8 @@ export function filterSkinsForChallenge(skins, challengeFilter) {
   switch (challengeFilter) {
     case 'legacy':
       return skins.filter((s) => s.isLegacy);
+    case 'epic':
+      return skins.filter((s) => s.rarity === 'kEpic');
     case 'mythic':
       return skins.filter((s) => s.rarity === 'kMythic');
     case 'ultimate':
